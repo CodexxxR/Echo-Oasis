@@ -1,0 +1,4 @@
+.godot/
+.godot-validator-*/
+.godot-validator-*.zip
+AGENTS.md

@@ -1,0 +1,157 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/greenContainer.png" id="1_room"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/SceneDoor.tscn" id="3_door"]
+[ext_resource type="Script" path="res://scripts/interactions/interactable.gd" id="4_interactable"]
+[ext_resource type="Script" path="res://scripts/world/control_room.gd" id="5_room"]
+[ext_resource type="Script" path="res://scripts/world/polygon_walkable_surface.gd" id="6_floor"]
+[ext_resource type="Shader" path="res://shaders/floor_key_occluder.gdshader" id="7_occluder"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_locker"]
+size = Vector2(146, 222)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_rack"]
+size = Vector2(184, 190)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_cabinet"]
+size = Vector2(158, 172)
+
+[sub_resource type="CircleShape2D" id="CircleShape_antenna"]
+radius = 69.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_panel"]
+size = Vector2(78, 56)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_wall_panel_interaction"]
+size = Vector2(100, 180)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_shoes"]
+size = Vector2(70, 74)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_lever_console"]
+size = Vector2(58, 36)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_occluder"]
+shader = ExtResource("7_occluder")
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_room_label"]
+bg_color = Color(0.035, 0.047, 0.075, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.82, 0.56, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="ControlRoom" type="Node2D"]
+script = ExtResource("5_room")
+
+[node name="RoomArt" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("1_room")
+centered = false
+
+[node name="RoomLabel" type="Label" parent="."]
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 320.0
+offset_bottom = 72.0
+theme_override_styles/normal = SubResource("StyleBox_room_label")
+theme_override_colors/font_color = Color(0.84, 1, 0.86, 1)
+theme_override_font_sizes/font_size = 22
+text = "  CONTROL ROOM — PROTOTYPE"
+vertical_alignment = 1
+
+[node name="FloorSurface" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("6_floor")
+walkable_polygon = PackedVector2Array(675, 555, 1000, 700, 361, 997, 40, 856)
+
+[node name="RoomCollisions" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Locker" type="CollisionShape2D" parent="RoomCollisions"]
+position = Vector2(136, 715)
+shape = SubResource("RectangleShape_locker")
+
+[node name="WallRack" type="CollisionShape2D" parent="RoomCollisions"]
+position = Vector2(447, 520)
+shape = SubResource("RectangleShape_rack")
+
+[node name="FilingCabinet" type="CollisionShape2D" parent="RoomCollisions"]
+position = Vector2(879, 610)
+shape = SubResource("RectangleShape_cabinet")
+
+[node name="AntennaEquipment" type="CollisionShape2D" parent="RoomCollisions"]
+position = Vector2(344, 817)
+shape = SubResource("CircleShape_antenna")
+
+[node name="Shoes" type="CollisionShape2D" parent="RoomCollisions"]
+position = Vector2(250, 738)
+shape = SubResource("RectangleShape_shoes")
+
+[node name="SignalLeverConsole" type="CollisionShape2D" parent="RoomCollisions"]
+position = Vector2(355, 770)
+shape = SubResource("RectangleShape_lever_console")
+
+[node name="YSort" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="ControlRoomEntrance" type="Marker2D" parent="YSort"]
+position = Vector2(410, 915)
+
+[node name="ExitDoor" parent="YSort" instance=ExtResource("3_door")]
+position = Vector2(410, 955)
+interaction_text = "Exit to Exterior"
+destination_scene_path = "res://scenes/ExteriorWorld.tscn"
+destination_spawn_id = &"ExteriorEntrance"
+
+[node name="ControlPanel" type="Area2D" parent="YSort"]
+position = Vector2(600, 460)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_interactable")
+interaction_text = "Control Panel — Not available in prototype."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSort/ControlPanel"]
+shape = SubResource("RectangleShape_wall_panel_interaction")
+
+[node name="SignalLever" type="Area2D" parent="YSort"]
+position = Vector2(360, 700)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_interactable")
+interaction_text = "Signal Lever — Not available in prototype."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="YSort/SignalLever"]
+shape = SubResource("RectangleShape_panel")
+
+[node name="Player" parent="YSort" instance=ExtResource("2_player")]
+unique_name_in_owner = true
+position = Vector2(410, 915)
+
+[node name="SignalLeverForeground" type="Node2D" parent="YSort"]
+position = Vector2(357.5, 775)
+
+[node name="LeverArmOccluder" type="Sprite2D" parent="YSort/SignalLeverForeground"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_occluder")
+position = Vector2(-31.5, -115)
+texture = ExtResource("1_room")
+centered = false
+region_enabled = true
+region_rect = Rect2(326, 660, 56, 94)
+
+[node name="LeverBaseOccluder" type="Sprite2D" parent="YSort/SignalLeverForeground"]
+texture_filter = 1
+material = SubResource("ShaderMaterial_occluder")
+position = Vector2(-82.5, -55)
+texture = ExtResource("1_room")
+centered = false
+region_enabled = true
+region_rect = Rect2(275, 720, 130, 170)

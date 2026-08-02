@@ -1,0 +1,89 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/exterior-world.png" id="1_map"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/SceneDoor.tscn" id="3_door"]
+[ext_resource type="Script" path="res://scripts/world/exterior_world.gd" id="4_world"]
+[ext_resource type="Script" path="res://scripts/world/walkable_surface.gd" id="5_surface"]
+[ext_resource type="PackedScene" path="res://scenes/ContainerEntry.tscn" id="6_entry"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_boundary_h"]
+size = Vector2(2048, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape_boundary_v"]
+size = Vector2(64, 2050)
+
+[node name="ExteriorWorld" type="Node2D"]
+script = ExtResource("4_world")
+
+[node name="ExteriorMap" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+texture_filter = 1
+scale = Vector2(2, 2)
+texture = ExtResource("1_map")
+centered = false
+
+[node name="WalkableSurface" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5_surface")
+
+[node name="MapBoundaries" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="North" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(1024, -32)
+shape = SubResource("RectangleShape_boundary_h")
+
+[node name="South" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(1024, 2082)
+shape = SubResource("RectangleShape_boundary_h")
+
+[node name="West" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(-32, 1025)
+shape = SubResource("RectangleShape_boundary_v")
+
+[node name="East" type="CollisionShape2D" parent="MapBoundaries"]
+position = Vector2(2080, 1025)
+shape = SubResource("RectangleShape_boundary_v")
+
+[node name="YSort" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="ExteriorEntrance" type="Marker2D" parent="YSort"]
+position = Vector2(1080, 570)
+
+[node name="ControlRoomDoor" parent="YSort" instance=ExtResource("3_door")]
+position = Vector2(1180, 505)
+scale = Vector2(0.2, 0.2)
+interaction_text = "Enter Control Room"
+destination_scene_path = "res://scenes/ControlRoom.tscn"
+destination_spawn_id = &"ControlRoomEntrance"
+
+[node name="NorthwestRedContainerEntry" parent="YSort" instance=ExtResource("6_entry")]
+position = Vector2(624, 805)
+
+[node name="GreenContainerEntry" parent="YSort" instance=ExtResource("6_entry")]
+position = Vector2(715, 1040)
+
+[node name="BlueContainerEntry" parent="YSort" instance=ExtResource("6_entry")]
+position = Vector2(1336, 766)
+
+[node name="BrownContainerWestEntry" parent="YSort" instance=ExtResource("6_entry")]
+position = Vector2(1102, 847)
+
+[node name="BrownContainerEastEntry" parent="YSort" instance=ExtResource("6_entry")]
+position = Vector2(1264, 909)
+
+[node name="EastRedContainerEntry" parent="YSort" instance=ExtResource("6_entry")]
+position = Vector2(1179, 1180)
+
+[node name="SouthRedContainerEntry" parent="YSort" instance=ExtResource("6_entry")]
+position = Vector2(679, 1331)
+
+[node name="Player" parent="YSort" instance=ExtResource("2_player")]
+unique_name_in_owner = true
+position = Vector2(874, 1450)
+
+[node name="ExteriorStart" type="Marker2D" parent="."]
+position = Vector2(874, 1450)
