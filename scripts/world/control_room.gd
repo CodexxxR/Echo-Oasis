@@ -8,7 +8,7 @@ const ROOM_SIZE := Vector2(1024.0, 1025.0)
 
 func _ready() -> void:
 	_player.set_walkable_checker(Callable(_floor_surface, "is_walkable_position"))
-	_player.configure_visual_scale(2.25, -29.0)
+	_player.configure_visual_scale(3, -29.0)
 	var camera := _player.get_node("Camera2D") as Camera2D
 	camera.zoom = Vector2(1.25, 1.25)
 	camera.limit_left = 0
